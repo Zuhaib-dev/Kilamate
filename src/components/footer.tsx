@@ -1,7 +1,6 @@
 import { Github, Twitter, Linkedin, Globe, Heart } from "lucide-react";
 import { motion } from "framer-motion";
 import { staggerContainerFast } from "@/lib/animations";
-import { ErrorButton } from "./sentry-test-button";
 
 
 const socialVariant = {
@@ -52,9 +51,6 @@ export function Footer() {
             </a>
           </p>
         </motion.div>
-
-        {/* Error Test Button */}
-        <ErrorButton />
 
         {/* Social icons — stagger in */}
         <motion.div
