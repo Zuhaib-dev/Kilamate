@@ -118,10 +118,11 @@ export const WeatherMap = memo(function WeatherMap({ coordinates }: WeatherMapPr
   const { coordinates: userCoords, getLocation, isLoading: isLocating } = useGeolocation();
   const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
 
+  const cartoApiKey = import.meta.env.VITE_CARTO_API_KEY;
   const isDark = theme === "dark";
   const baseMapUrl = isDark
-    ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-    : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+    ? `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${cartoApiKey ? `?key=${cartoApiKey}` : ''}`
+    : `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png${cartoApiKey ? `?key=${cartoApiKey}` : ''}`;
 
   const handleLocateMe = useCallback(() => {
     if (userCoords) {
