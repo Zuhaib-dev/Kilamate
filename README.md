@@ -189,8 +189,10 @@ graph TD;
    Add your API keys to the `.env` file:
    ```env
    VITE_OPENWEATHER_API_KEY=your_openweather_key
-   VITE_GNEWS_API_KEY=your_gnews_key
+   VITE_GNEWS_API_KEY=your_gnews_key # optional for local development only
    ```
+
+   In Netlify, set `GNEWS_API_KEY` as a server-side environment variable for the news function. Do not set the production key as a `VITE_` variable.
 
 5. **Start Development Server:**
    ```bash

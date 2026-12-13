@@ -70,6 +70,8 @@ npm install zustand
    VITE_OPENWEATHER_API_KEY=abc123your_actual_key_here
    ```
 
+   For local news requests, add `VITE_GNEWS_API_KEY` to `.env`. For a Netlify deployment, configure `GNEWS_API_KEY` in the site's environment variables so the function can access it without exposing it to the browser bundle.
+
 ### 6. Start the Development Server
 
 ```bash
