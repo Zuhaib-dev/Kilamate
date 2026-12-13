@@ -9,44 +9,45 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { MapPin, AlertTriangle, RefreshCw } from "lucide-react";
 import { useGeolocation } from "@/hooks/use-geolocation";
-import { WeatherDetails } from "@/components/weather-details";
-import { WeatherForecast } from "@/components/weather-forecast";
 import { HourlyTemperature } from "@/components/hourly-temperature";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FavoriteCities } from "@/components/favorite-cities";
 import { useFavorites } from "@/hooks/use-favorite";
-import { AirPollution } from "@/components/air-pollution";
 import { useWeatherTheme } from "@/context/weather-theme-provider";
 import { lazy, Suspense, useEffect } from "react";
 import { WeatherAlerts } from "@/components/weather-alerts";
 import { WeatherStats } from "@/components/weather-stats";
 import { BestDayThisWeek } from "@/components/best-day-this-week";
-import { WeatherVsHistory } from "@/components/weather-vs-history";
 
 // Lazy loaded components
 const WeatherMap = lazy(() => import("@/components/weather-map").then(m => ({ default: m.WeatherMap })));
 const WeatherGlobe = lazy(() => import("@/components/weather-globe").then(m => ({ default: m.WeatherGlobe })));
-import { SunTracker } from "@/components/sun-tracker";
-import { DailyOutlook } from "@/components/daily-outlook";
-import { ClothingAdvisor } from "@/components/clothing-advisor";
-import { ActivityPlanner } from "@/components/activity-planner";
-import { RegionalOverview } from "@/components/regional-overview";
-import { TravelAdvisory } from "@/components/travel-advisory";
-import { MoonPhase } from "@/components/moon-phase";
-import { ComfortLevel } from "@/components/comfort-level";
-import { AgricultureAdvisor } from "@/components/agriculture-advisor";
-import { AstroGuide } from "@/components/astro-guide";
 import { SEO, webApplicationSchema, organizationSchema, createBreadcrumbSchema, createWeatherSchema } from "@/components/seo";
 import { motion } from "framer-motion";
 import { AnimateIn } from "@/components/motion/AnimateIn";
 import { LazyView } from "@/components/motion/lazy-view";
 import { ShareButton } from "@/components/share-button";
 import { usePreferences } from "@/hooks/use-preferences";
-import { WeatherNewsFeed } from "@/components/weather-news-feed";
-import { CityWebcams } from "@/components/city-webcams";
 import { AIWeatherBriefing } from "@/components/ai-weather-briefing";
-import { SmartHomeAdvisor } from "@/components/smart-home-advisor";
-import { AllergyForecast } from "@/components/allergy-forecast";
+
+const WeatherDetails = lazy(() => import("@/components/weather-details").then((m) => ({ default: m.WeatherDetails })));
+const WeatherForecast = lazy(() => import("@/components/weather-forecast").then((m) => ({ default: m.WeatherForecast })));
+const AirPollution = lazy(() => import("@/components/air-pollution").then((m) => ({ default: m.AirPollution })));
+const WeatherVsHistory = lazy(() => import("@/components/weather-vs-history").then((m) => ({ default: m.WeatherVsHistory })));
+const SunTracker = lazy(() => import("@/components/sun-tracker").then((m) => ({ default: m.SunTracker })));
+const DailyOutlook = lazy(() => import("@/components/daily-outlook").then((m) => ({ default: m.DailyOutlook })));
+const ClothingAdvisor = lazy(() => import("@/components/clothing-advisor").then((m) => ({ default: m.ClothingAdvisor })));
+const ActivityPlanner = lazy(() => import("@/components/activity-planner").then((m) => ({ default: m.ActivityPlanner })));
+const RegionalOverview = lazy(() => import("@/components/regional-overview").then((m) => ({ default: m.RegionalOverview })));
+const TravelAdvisory = lazy(() => import("@/components/travel-advisory").then((m) => ({ default: m.TravelAdvisory })));
+const MoonPhase = lazy(() => import("@/components/moon-phase").then((m) => ({ default: m.MoonPhase })));
+const ComfortLevel = lazy(() => import("@/components/comfort-level").then((m) => ({ default: m.ComfortLevel })));
+const AgricultureAdvisor = lazy(() => import("@/components/agriculture-advisor").then((m) => ({ default: m.AgricultureAdvisor })));
+const AstroGuide = lazy(() => import("@/components/astro-guide").then((m) => ({ default: m.AstroGuide })));
+const WeatherNewsFeed = lazy(() => import("@/components/weather-news-feed").then((m) => ({ default: m.WeatherNewsFeed })));
+const CityWebcams = lazy(() => import("@/components/city-webcams").then((m) => ({ default: m.CityWebcams })));
+const SmartHomeAdvisor = lazy(() => import("@/components/smart-home-advisor").then((m) => ({ default: m.SmartHomeAdvisor })));
+const AllergyForecast = lazy(() => import("@/components/allergy-forecast").then((m) => ({ default: m.AllergyForecast })));
 
 export function WeatherDashboard() {
   const {

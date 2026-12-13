@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { useInView } from "framer-motion";
 
 interface LazyViewProps {
@@ -30,7 +30,21 @@ export function LazyView({
 
   return (
     <div ref={ref} className={className}>
-      {hasRendered ? children : fallback}
+      {hasRendered ? (
+        <Suspense
+          fallback={
+            fallback ?? (
+              <div className="min-h-48" aria-busy="true">
+                <span className="sr-only">Loading section</span>
+              </div>
+            )
+          }
+        >
+          {children}
+        </Suspense>
+      ) : (
+        fallback
+      )}
     </div>
   );
 }
