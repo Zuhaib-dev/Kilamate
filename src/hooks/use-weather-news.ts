@@ -27,8 +27,9 @@ async function fetchWeatherNews(locationName: string, state?: string): Promise<N
   if (isDev && GNEWS_KEY) {
     url = `https://gnews.io/api/v4/search?q=${encodeURIComponent(query)}&lang=en&max=8&sortby=publishedAt&from=${fromDate}&apikey=${GNEWS_KEY}`;
   } else {
-    // Netlify function at /.netlify/functions/news
-    url = `/.netlify/functions/news?q=${encodeURIComponent(query)}&from=${fromDate}`;
+    const params = new URLSearchParams({ location: locationName });
+    if (state) params.set("state", state);
+    url = `/.netlify/functions/news?${params.toString()}`;
   }
 
   const res = await fetch(url);

@@ -19,25 +19,26 @@ export const handler: Handler = async (event: HandlerEvent) => {
     return jsonResponse(405, { error: "Method not allowed" });
   }
 
-  const query = event.queryStringParameters?.q?.trim();
-  const from = event.queryStringParameters?.from;
+  const location = event.queryStringParameters?.location?.trim().replace(/\s+/g, " ");
+  const state = event.queryStringParameters?.state?.trim().replace(/\s+/g, " ");
+  const isLocationText = (value: string) => /^[\p{L}\p{M}\p{N}\s.'’,()-]+$/u.test(value);
 
-  if (!query || query.length > 240) {
-    return jsonResponse(400, { error: "Query must contain 1–240 characters" });
+  if (!location || location.length > 80 || !isLocationText(location)) {
+    return jsonResponse(400, { error: "A valid location is required" });
   }
 
-  if (from && (!Number.isFinite(Date.parse(from)) || from.length > 40)) {
-    return jsonResponse(400, { error: "Invalid 'from' date" });
+  if (state && (state.length > 80 || !isLocationText(state))) {
+    return jsonResponse(400, { error: "Invalid state or region" });
   }
 
   if (!GNEWS_KEY) {
     return jsonResponse(500, { error: "News service is not configured" });
   }
 
-  let url = `https://gnews.io/api/v4/search?q=${encodeURIComponent(query)}&lang=en&max=8&sortby=publishedAt&apikey=${GNEWS_KEY}`;
-  if (from) {
-    url += `&from=${encodeURIComponent(from)}`;
-  }
+  const baseLocation = state ? `(\"${location}\" OR \"${state}\")` : `\"${location}\"`;
+  const query = `${baseLocation} AND (weather OR climate OR storm OR flood OR drought)`;
+  const from = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
+  const url = `https://gnews.io/api/v4/search?q=${encodeURIComponent(query)}&lang=en&max=8&sortby=publishedAt&from=${encodeURIComponent(from)}&apikey=${GNEWS_KEY}`;
 
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
