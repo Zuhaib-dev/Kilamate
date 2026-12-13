@@ -46,9 +46,17 @@ function FavoriteCityTablet({
   return (
     <motion.div
       onClick={handleClick}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          handleClick();
+        }
+      }}
       className="relative flex min-w-[250px] cursor-pointer items-center gap-3 rounded-lg border bg-card p-4 pr-8 shadow-sm"
       role="button"
       tabIndex={0}
+      aria-label={name}
       whileHover={{
         scale: 1.03,
         y: -4,
@@ -66,6 +74,7 @@ function FavoriteCityTablet({
         <Button
           variant="ghost"
           size="icon"
+          aria-label={`${t("search.removeFromFavorites")} ${name}`}
           className="h-6 w-6 rounded-full p-0 hover:text-destructive-foreground"
           onClick={(e) => {
             e.stopPropagation();

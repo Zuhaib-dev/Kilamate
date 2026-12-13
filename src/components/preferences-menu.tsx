@@ -39,7 +39,7 @@ export function PreferencesMenu() {
                 <DropdownMenu open={open} onOpenChange={setOpen}>
                     <TooltipTrigger asChild>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="icon" aria-label="Settings">
+                            <Button variant="outline" size="icon" aria-label={t("preferences.title")}>
                                 <Settings className="h-4 w-4" />
                             </Button>
                         </DropdownMenuTrigger>

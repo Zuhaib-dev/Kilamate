@@ -14,6 +14,7 @@ import { Button } from "./ui/button";
 import type { Coordinates } from "@/api/types";
 import { useTheme } from "next-themes";
 import { useGeolocation } from "@/hooks/use-geolocation";
+import { useTranslation } from "react-i18next";
 
 // Standard searched city pin (Red)
 const cityIcon = L.divIcon({
@@ -115,6 +116,7 @@ export const WeatherMap = memo(function WeatherMap({ coordinates }: WeatherMapPr
   const [tilesLoading, setTilesLoading] = useState(true);
   const [activeCoords, setActiveCoords] = useState<Coordinates | null>(null);
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const { coordinates: userCoords, getLocation, isLoading: isLocating } = useGeolocation();
   const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
 
@@ -144,7 +146,7 @@ export const WeatherMap = memo(function WeatherMap({ coordinates }: WeatherMapPr
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 shrink-0">
         <CardTitle className="text-xl flex items-center gap-2">
           <MapIcon className="h-5 w-5 text-primary" />
-          Interactive Radar
+          {t("weather.interactiveMap")}
         </CardTitle>
         <div className="flex items-center gap-2">
           <Button
@@ -153,7 +155,8 @@ export const WeatherMap = memo(function WeatherMap({ coordinates }: WeatherMapPr
             onClick={handleLocateMe}
             disabled={isLocating}
             className="h-8 w-8 p-0 bg-background/50 backdrop-blur-sm"
-            title="Locate me"
+            title={t("weather.locateMe")}
+            aria-label={t("weather.locateMe")}
           >
             {isLocating ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -163,7 +166,12 @@ export const WeatherMap = memo(function WeatherMap({ coordinates }: WeatherMapPr
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="h-8 gap-2 bg-background/50 backdrop-blur-sm">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 gap-2 bg-background/50 backdrop-blur-sm"
+                aria-label={`${t("weather.changeMapLayer")}. ${activeLayer.name}`}
+              >
                 <Layers className="h-4 w-4" />
                 <span className="hidden sm:inline">{activeLayer.name}</span>
               </Button>
@@ -185,14 +193,14 @@ export const WeatherMap = memo(function WeatherMap({ coordinates }: WeatherMapPr
 
       <CardContent className="p-0 relative">
         <p className="text-[11px] text-center text-muted-foreground py-1 md:hidden bg-muted/20">
-          Use two fingers to pan & zoom
+          {t("weather.mapGesture")}
         </p>
 
         <div className="h-[400px] w-full relative z-0">
           {tilesLoading && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/40 backdrop-blur-sm animate-pulse">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-widest">Loading Radar...</span>
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-widest">{t("weather.loadingMap")}</span>
             </div>
           )}
           
