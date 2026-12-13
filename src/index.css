@@ -76,6 +76,10 @@
 }
 
 @layer components {
+  .skip-link {
+    @apply fixed left-4 top-4 z-[100] -translate-y-20 rounded-md bg-primary px-4 py-3 font-semibold text-primary-foreground shadow-lg transition-transform focus:translate-y-0;
+  }
+
   .glass {
     @apply bg-white/10 backdrop-blur-md border border-white/20 dark:bg-black/20 dark:border-white/10;
   }
@@ -86,6 +90,27 @@
 
   .spotlight-mask {
     mask-image: radial-gradient(circle at var(--mouse-x, 0px) var(--mouse-y, 0px), black 0%, transparent 80%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .weather-particle-rain,
+  .weather-particle-snow,
+  .weather-particle-star,
+  .weather-lightning,
+  .animate-mesh-blob-1,
+  .animate-mesh-blob-2,
+  .animate-mesh-blob-3 {
+    display: none !important;
   }
 }
 

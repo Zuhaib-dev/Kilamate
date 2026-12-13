@@ -9,7 +9,7 @@ import { useKeyboardShortcuts } from "./hooks/use-keyboard-shortcuts";
 import { KeyboardShortcutsDialog } from "./components/keyboard-shortcuts-dialog";
 import { useState, useEffect, Suspense, lazy } from "react";
 import WeatherSkeleton from "./components/loading-skeleton";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { pageVariants } from "./lib/animations";
 import { toast } from "sonner";
 import { useNotifications } from "./hooks/use-notifications";
@@ -186,29 +186,34 @@ function AppContent() {
 const isMobileDevice =
   typeof window !== "undefined" &&
   /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
+const prefersReducedMotion =
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function App() {
   const content = (
-    <HelmetProvider>
-      <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter
-            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-          >
-            <ThemeProvider defaultTheme="light">
-              <WeatherThemeProvider>
-                <AppContent />
-              </WeatherThemeProvider>
-            </ThemeProvider>
-          </BrowserRouter>
-          {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
-        </QueryClientProvider>
-      </ErrorBoundary>
-    </HelmetProvider>
+    <MotionConfig reducedMotion="user">
+      <HelmetProvider>
+        <ErrorBoundary>
+          <QueryClientProvider client={queryClient}>
+            <BrowserRouter
+              future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+            >
+              <ThemeProvider defaultTheme="light">
+                <WeatherThemeProvider>
+                  <AppContent />
+                </WeatherThemeProvider>
+              </ThemeProvider>
+            </BrowserRouter>
+            {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
+          </QueryClientProvider>
+        </ErrorBoundary>
+      </HelmetProvider>
+    </MotionConfig>
   );
 
   // On mobile: skip Lenis entirely — native momentum scroll is always 60fps
-  if (isMobileDevice) {
+  if (isMobileDevice || prefersReducedMotion) {
     return content;
   }
 
