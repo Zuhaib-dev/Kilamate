@@ -9,28 +9,18 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "mask-icon.svg"],
+      // The detailed manifest lives in public/site.webmanifest; don't inject
+      // the plugin's empty default manifest as a second manifest link.
+      manifest: false,
+      includeAssets: [
+        "favicon.ico",
+        "android-chrome-192x192.png",
+        "android-chrome-512x512.png",
+        "apple-icon-180x180.png",
+      ],
       devOptions: {
         enabled: false, // Disabled in dev mode to prevent sw.js MIME type errors and HMR issues
         type: "module",
-      },
-      manifest: {
-        name: "Kilamate Weather",
-        short_name: "Kilamate",
-        description: "A modern weather application",
-        theme_color: "#000000",
-        icons: [
-          {
-            src: "pwa-192x192.png",
-            sizes: "192x192",
-            type: "image/png",
-          },
-          {
-            src: "pwa-512x512.png",
-            sizes: "512x512",
-            type: "image/png",
-          },
-        ],
       },
       workbox: {
         skipWaiting: true,      // Force new SW to activate immediately
