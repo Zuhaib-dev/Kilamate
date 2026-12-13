@@ -14,15 +14,15 @@ interface AQIBreakpoint {
     aqiHigh: number;
 }
 
-// US EPA AQI Breakpoints (truncated for key pollutants)
+// U.S. EPA AQI breakpoints (May 2026 guidance).
 const BREAKPOINTS: Record<keyof PollutantData, AQIBreakpoint[]> = {
     pm2_5: [
-        { low: 0, high: 12, aqiLow: 0, aqiHigh: 50 },
-        { low: 12.1, high: 35.4, aqiLow: 51, aqiHigh: 100 },
+        { low: 0, high: 9, aqiLow: 0, aqiHigh: 50 },
+        { low: 9.1, high: 35.4, aqiLow: 51, aqiHigh: 100 },
         { low: 35.5, high: 55.4, aqiLow: 101, aqiHigh: 150 },
-        { low: 55.5, high: 150.4, aqiLow: 151, aqiHigh: 200 },
-        { low: 150.5, high: 250.4, aqiLow: 201, aqiHigh: 300 },
-        { low: 250.5, high: 500.4, aqiLow: 301, aqiHigh: 500 },
+        { low: 55.5, high: 125.4, aqiLow: 151, aqiHigh: 200 },
+        { low: 125.5, high: 225.4, aqiLow: 201, aqiHigh: 300 },
+        { low: 225.5, high: 325.4, aqiLow: 301, aqiHigh: 500 },
     ],
     pm10: [
         { low: 0, high: 54, aqiLow: 0, aqiHigh: 50 },
@@ -80,38 +80,21 @@ function calculateIndividualAQI(pollutant: keyof PollutantData, value: number): 
 
 export function calculateAQI(pollutants: PollutantData): number {
     let maxAQI = 0;
-    // We prioritize PM2.5 and PM10 as they are most common, but check all
+    // OpenWeatherMap concentrations are in μg/m³. Convert gases to the units
+    // used by the EPA breakpoints, then truncate to the precision in its
+    // May 2026 Technical Assistance Document before looking up a breakpoint.
     (Object.keys(pollutants) as Array<keyof PollutantData>).forEach((key) => {
-        // OpenWeatherMap returns CO in μg/m3, but US AQI uses ppm.
-        // Conversion factor for CO: 1 ppm = 1145 μg/m3 (approx at 25°C) -> so divide by 1150 roughly
-        // O3, NO2, SO2 also different units? OpenWeatherMap provides all in μg/m3.
-        // US EPA breakpoints are often in ppb or ppm.
-        // SIMPLIFICATION: We will stick to the provided PM2.5 and PM10 for the main driving factor 
-        // if the others require complex unit conversion that might be error prone without temp/pressure.
-        // However, let's try to include at least PM10.
-        // Actually, let's check units.
-        // OpenWeatherMap: CO (μg/m3), NO (μg/m3), NO2 (μg/m3), O3 (μg/m3), SO2 (μg/m3), PM2.5 (μg/m3), PM10 (μg/m3), NH3 (μg/m3).
-
-        // EPA Breakpoints above are based on standard concentrations. 
-        // PM2.5 and PM10 are in μg/m3 (matches OWM).
-        // NO2 standard is ppb. 1 ppb NO2 = 1.88 μg/m3.
-        // SO2 standard is ppb. 1 ppb SO2 = 2.62 μg/m3.
-        // O3 standard is ppb. 1 ppb O3 = 2.00 μg/m3.
-        // CO standard is ppm. 1 ppm CO = 1145 μg/m3.
-
-        // So we need to convert before calculating if we want to be accurate with EPA tables, 
-        // OR find μg/m3 breakpoints.
-
-        // Let's implement conversion for improved accuracy.
         let value = pollutants[key];
+        if (!Number.isFinite(value)) return;
 
-        if (key === 'co') value = value / 1145; // μg/m3 to ppm
-        else if (key === 'no2') value = value / 1.88; // μg/m3 to ppb
-        else if (key === 'so2') value = value / 2.62; // μg/m3 to ppb
-        else if (key === 'o3') value = value / 2.00; // μg/m3 to ppb
+        if (key === "co") value /= 1145; // μg/m³ to ppm
+        else if (key === "no2") value /= 1.88; // μg/m³ to ppb
+        else if (key === "so2") value /= 2.62; // μg/m³ to ppb
+        else if (key === "o3") value /= 2; // μg/m³ to ppb (1 ppb ≈ 2 μg/m³)
 
-        // Ensure we don't pass negative values (though unlikely from API)
-        if (value < 0) value = 0;
+        const decimalPlaces = key === "pm2_5" || key === "co" ? 1 : 0;
+        const scale = 10 ** decimalPlaces;
+        value = Math.floor(Math.max(0, value) * scale) / scale;
 
         const aqi = calculateIndividualAQI(key, value);
         if (aqi > maxAQI) {

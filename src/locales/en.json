@@ -136,7 +136,7 @@
         "veryUnhealthyDesc": "Health alert: The risk of health effects is increased for everyone.",
         "hazardous": "Hazardous",
         "hazardousDesc": "Health warning of emergency conditions: everyone is more likely to be affected.",
-        "standardAqi": "Standard AQI (US EPA)",
+        "standardAqi": "Estimated AQI (US EPA scale)",
         "forecast24h": "24-Hour Forecast"
     },
     "outlook": {
