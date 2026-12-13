@@ -16,6 +16,7 @@ import {
     DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { usePreferences } from "@/hooks/use-preferences";
+import { clearSavedDeviceLocation } from "@/hooks/use-geolocation";
 import { useTranslation } from "react-i18next";
 
 const KBD_CLASS = "ml-2 px-1 py-0.5 text-[10px] uppercase font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500";
@@ -88,6 +89,17 @@ export function PreferencesMenu() {
                             className={windSpeedUnit === "ms" ? "bg-accent" : ""}
                         >
                             {t('preferences.metersPerSecond')}
+                        </DropdownMenuItem>
+
+                        <DropdownMenuSeparator />
+                        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                            {t("preferences.locationPrivacy")}
+                        </DropdownMenuLabel>
+                        <DropdownMenuLabel className="whitespace-normal text-xs font-normal text-muted-foreground">
+                            {t("preferences.locationPrivacyInfo")}
+                        </DropdownMenuLabel>
+                        <DropdownMenuItem onSelect={clearSavedDeviceLocation}>
+                            {t("preferences.clearSavedLocation")}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

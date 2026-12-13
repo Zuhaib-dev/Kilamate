@@ -77,7 +77,10 @@
         "language": "भाषा",
         "english": "अंग्रेज़ी",
         "hindi": "हिंदी",
-        "urdu": "उर्दू"
+        "urdu": "उर्दू",
+        "locationPrivacy": "स्थान की गोपनीयता",
+        "locationPrivacyInfo": "सहेजे गए निर्देशांक इसी ब्राउज़र में रहते हैं और अनुरोध पर मौसम सेवा को भेजे जाते हैं।",
+        "clearSavedLocation": "सहेजा गया स्थान हटाएं"
     },
     "search": {
         "placeholder": "शहर खोजें...",

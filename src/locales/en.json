@@ -77,7 +77,10 @@
         "language": "Language",
         "english": "English",
         "hindi": "Hindi",
-        "urdu": "Urdu"
+        "urdu": "Urdu",
+        "locationPrivacy": "Location privacy",
+        "locationPrivacyInfo": "Saved coordinates stay in this browser and are sent to the weather provider when requested.",
+        "clearSavedLocation": "Forget saved location"
     },
     "search": {
         "placeholder": "Search for a city...",

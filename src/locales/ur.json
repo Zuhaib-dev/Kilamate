@@ -77,7 +77,10 @@
         "language": "زبان",
         "english": "انگریزی",
         "hindi": "ہندی",
-        "urdu": "اردو"
+        "urdu": "اردو",
+        "locationPrivacy": "مقام کی رازداری",
+        "locationPrivacyInfo": "محفوظ کردہ نقاط اسی براؤزر میں رہتے ہیں اور درخواست پر موسم فراہم کرنے والے کو بھیجے جاتے ہیں۔",
+        "clearSavedLocation": "محفوظ مقام بھول جائیں"
     },
     "search": {
         "placeholder": "شہر تلاش کریں...",

@@ -1,6 +1,28 @@
 import { useState, useEffect } from "react";
 import type { Coordinates } from "@/api/types";
 
+const COORDINATES_KEY = "coordinates";
+const LOCATION_DISABLED_KEY = "location-disabled";
+const CLEAR_LOCATION_EVENT = "clear-saved-location";
+
+export function clearSavedDeviceLocation() {
+  try {
+    localStorage.removeItem(COORDINATES_KEY);
+    localStorage.setItem(LOCATION_DISABLED_KEY, "true");
+  } catch (error) {
+    console.warn("Could not clear saved device location", error);
+  }
+  window.dispatchEvent(new Event(CLEAR_LOCATION_EVENT));
+}
+
+function isLocationDisabled() {
+  try {
+    return localStorage.getItem(LOCATION_DISABLED_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
 interface GeolocationState {
   coordinates: Coordinates | null;
   error: string | null;
@@ -9,11 +31,24 @@ interface GeolocationState {
 
 export function useGeolocation() {
   const [locationData, setLocationData] = useState<GeolocationState>(() => {
+    if (isLocationDisabled()) {
+      return { coordinates: null, error: null, isLoading: false };
+    }
+
     // Try to load cached coordinates from localStorage
     try {
-      const cached = localStorage.getItem("coordinates");
+      const cached = localStorage.getItem(COORDINATES_KEY);
       if (cached) {
         const coords = JSON.parse(cached);
+        if (
+          !Number.isFinite(coords?.lat) ||
+          !Number.isFinite(coords?.lon) ||
+          coords.lat < -90 || coords.lat > 90 ||
+          coords.lon < -180 || coords.lon > 180
+        ) {
+          localStorage.removeItem(COORDINATES_KEY);
+          return { coordinates: null, error: null, isLoading: true };
+        }
         return {
           coordinates: coords,
           error: null,
@@ -32,6 +67,11 @@ export function useGeolocation() {
   });
 
   const getLocation = () => {
+    try {
+      localStorage.removeItem(LOCATION_DISABLED_KEY);
+    } catch {
+      // Location lookup should still work when storage is unavailable.
+    }
     setLocationData((prev) => ({ ...prev, isLoading: !prev.coordinates, error: null }));
 
     if (!navigator.geolocation) {
@@ -50,7 +90,11 @@ export function useGeolocation() {
           lon: position.coords.longitude,
         };
 
-        localStorage.setItem("coordinates", JSON.stringify(coords));
+        try {
+          localStorage.setItem(COORDINATES_KEY, JSON.stringify(coords));
+        } catch (error) {
+          console.warn("Could not save device location locally", error);
+        }
 
         setLocationData({
           coordinates: coords,
@@ -102,6 +146,17 @@ export function useGeolocation() {
   // We will REMOVE the automatic call. The UI should show a "Locate Me" button if no location is set.
   // Get location on component mount if permission is ALREADY granted
   useEffect(() => {
+    const clearSavedLocation = () => {
+      setLocationData({ coordinates: null, error: null, isLoading: false });
+    };
+
+    window.addEventListener(CLEAR_LOCATION_EVENT, clearSavedLocation);
+
+    if (isLocationDisabled()) {
+      setLocationData((prev) => ({ ...prev, isLoading: false }));
+      return () => window.removeEventListener(CLEAR_LOCATION_EVENT, clearSavedLocation);
+    }
+
     // Check if permission is already granted
     if (navigator.permissions && navigator.permissions.query) {
       navigator.permissions.query({ name: 'geolocation' }).then((result) => {
@@ -113,11 +168,13 @@ export function useGeolocation() {
           // The user will see the "Enable Location" button
           setLocationData((prev) => ({ ...prev, isLoading: false }));
         }
-      });
+      }).catch(() => setLocationData((prev) => ({ ...prev, isLoading: false })));
     } else {
       // Fallback for browsers not supporting permissions API
       setLocationData((prev) => ({ ...prev, isLoading: false }));
     }
+
+    return () => window.removeEventListener(CLEAR_LOCATION_EVENT, clearSavedLocation);
   }, []);
 
   return {
