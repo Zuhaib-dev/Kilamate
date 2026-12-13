@@ -43,15 +43,30 @@ export function CityPage() {
   const { temperatureUnit } = usePreferences();
   const { favorites, isLoading: favoritesLoading } = useFavorites();
 
-  const lat = parseFloat(searchParams.get("lat") || "0");
-  const lon = parseFloat(searchParams.get("lon") || "0");
-
-  const coordinates = { lat, lon };
+  const rawLat = searchParams.get("lat");
+  const rawLon = searchParams.get("lon");
+  const lat = rawLat === null ? Number.NaN : Number(rawLat);
+  const lon = rawLon === null ? Number.NaN : Number(rawLon);
+  const coordinates =
+    Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180
+      ? { lat, lon }
+      : null;
 
   const weatherQuery = useWeatherQuery(coordinates);
   const forecastQuery = useForecastQuery(coordinates);
   const airPollutionQuery = useAirPollutionQuery(coordinates);
   const locationQuery = useReverseGeocodeQuery(coordinates);
+
+  if (!coordinates) {
+    return (
+      <Alert variant="destructive">
+        <AlertTriangle className="h-4 w-4" />
+        <AlertDescription>
+          This city link is missing valid coordinates. Search for the city again and select a result.
+        </AlertDescription>
+      </Alert>
+    );
+  }
 
   if (weatherQuery.error || forecastQuery.error) {
     return (
@@ -72,19 +87,25 @@ export function CityPage() {
   const country = weatherQuery.data.sys.country;
   const temp = Math.round(weatherQuery.data.main.temp);
   const description = weatherQuery.data.weather[0].description;
+  const canonical = new URL(
+    `/city/${encodeURIComponent(cityName).toLowerCase()}`,
+    "https://kilamate.netlify.app",
+  );
+  canonical.searchParams.set("lat", lat.toFixed(4));
+  canonical.searchParams.set("lon", lon.toFixed(4));
+  const canonicalUrl = canonical.toString();
 
   return (
     <>
       <SEO
         title={`${cityName} Weather: ${temp}°C & ${description} | Current AQI - Kilamate`}
         description={`Live weather forecast for ${cityName}, ${country}. Current temperature: ${temp}°C, Conditions: ${description}. View real-time Air Quality Index (AQI), hourly updates, and 5-day predictions.`}
-        keywords={`${cityName} weather, weather in ${cityName}, ${cityName} temperature, ${cityName} AQI, ${cityName} air quality, ${cityName} forecast, Kashmir weather`}
-        canonicalUrl={`https://kilamate.netlify.app/city/${cityName}?lat=${lat}&lon=${lon}`}
+        canonicalUrl={canonicalUrl}
         structuredData={[
-          createWeatherSchema(cityName, country, temp, description, lat, lon),
+          createWeatherSchema(cityName, country, temp, description, lat, lon, undefined, undefined, canonicalUrl),
           createBreadcrumbSchema([
             { name: "Home", item: "https://kilamate.netlify.app" },
-            { name: cityName, item: `https://kilamate.netlify.app/city/${cityName}?lat=${lat}&lon=${lon}` }
+            { name: cityName, item: canonicalUrl }
           ])
         ]}
       />

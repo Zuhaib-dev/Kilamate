@@ -5,6 +5,10 @@
 [functions]
   directory = "netlify/functions"
 
+[[edge_functions]]
+  function = "city-seo"
+  path = "/city/*"
+
 [[headers]]
   for = "/*"
   [headers.values]

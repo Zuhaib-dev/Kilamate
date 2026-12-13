@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 interface SEOProps {
     title?: string;
     description?: string;
-    keywords?: string;
     ogImage?: string;
     ogType?: string;
     canonicalUrl?: string;
@@ -13,8 +12,7 @@ interface SEOProps {
 
 export function SEO({
     title = "Kilamate | Premium Weather Forecast in Jammu & Kashmir",
-    description = "Kilamate provides ultra-accurate weather forecasts, real-time Air Quality Index (AQI), and specialized Agriculture advisories for Jammu & Kashmir. Stay ahead with live weather insights and Kashmir Apple farming guides.",
-    keywords = "Weather in Srinagar, AQI Srinagar, Air Quality Index Jammu Kashmir, J&K weather forecast, live weather J&K, Kilamate weather app, Zuhaib Rashid, real-time AQI, Agriculture Advisor J&K, Kashmir Apple Farming, SKUAST Spray Schedule, Apple Scab Risk, Weather Forecast Kashmir, Srinagar Weather Update",
+    description = "Explore local weather forecasts, air quality estimates, and agriculture guidance for Jammu and Kashmir with Kilamate.",
     ogImage = "https://kilamate.netlify.app/og-image.png",
     ogType = "website",
     canonicalUrl = "https://kilamate.netlify.app/",
@@ -31,7 +29,6 @@ export function SEO({
             <title>{title}</title>
             <meta name="title" content={title} />
             <meta name="description" content={description} />
-            <meta name="keywords" content={keywords} />
             <meta name="author" content="Zuhaib Rashid" />
             <meta name="publisher" content="Kilamate" />
             <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -65,12 +62,12 @@ export function SEO({
             <meta property="og:locale" content={i18n.language === 'en' ? 'en_US' : i18n.language === 'hi' ? 'hi_IN' : 'ur_PK'} />
 
             {/* Twitter */}
-            <meta property="twitter:card" content="summary_large_image" />
-            <meta property="twitter:url" content={canonicalUrl} />
-            <meta property="twitter:title" content={title} />
-            <meta property="twitter:description" content={description} />
-            <meta property="twitter:image" content={ogImage} />
-            <meta property="twitter:image:alt" content="Kilamate Weather App Interface" />
+            <meta name="twitter:card" content="summary_large_image" />
+            <meta name="twitter:url" content={canonicalUrl} />
+            <meta name="twitter:title" content={title} />
+            <meta name="twitter:description" content={description} />
+            <meta name="twitter:image" content={ogImage} />
+            <meta name="twitter:image:alt" content="Kilamate Weather App Interface" />
             <meta name="twitter:site" content="@xuhaib_x9" />
             <meta name="twitter:creator" content="@xuhaib_x9" />
 
@@ -125,7 +122,8 @@ export const createBreadcrumbSchema = (items: { name: string; item: string }[]) 
 });
 
 /**
- * Creates a localized Weather Forecast schema for rich snippets
+ * Describes the page and place without claiming that forecast estimates are
+ * official monitoring data or relying on a non-standard WeatherReport type.
  */
 export const createWeatherSchema = (
     city: string, 
@@ -136,38 +134,33 @@ export const createWeatherSchema = (
     lon: number,
     humidity?: number,
     windSpeed?: number,
-    aqi?: number
-) => ({
-    "@context": "https://schema.org",
-    "@type": "Place",
-    "name": city,
-    "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": lat,
-        "longitude": lon
-    },
-    "mainEntity": {
-        "@type": "WeatherReport",
-        "name": `Weather in ${city}`,
-        "description": `Current weather condition in ${city} is ${condition} with a temperature of ${temp}°C.`,
-        "url": `https://kilamate.netlify.app/?lat=${lat}&lon=${lon}`,
-        "datePublished": new Date().toISOString(),
-        "temperature": {
-            "@type": "QuantitativeValue",
-            "value": temp,
-            "unitCode": "CEL"
+    pageUrl = "https://kilamate.netlify.app/",
+) => {
+    const conditions = [
+        `Current conditions in ${city}, ${country}: ${condition}, ${Math.round(temp)}°C`,
+        humidity !== undefined ? `${humidity}% humidity` : undefined,
+        windSpeed !== undefined ? `${Math.round(windSpeed * 3.6)} km/h wind` : undefined,
+    ].filter(Boolean).join("; ");
+
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": `Weather in ${city} | Kilamate`,
+        "description": conditions,
+        "url": pageUrl,
+        "about": {
+            "@type": "Place",
+            "name": city,
+            "geo": {
+                "@type": "GeoCoordinates",
+                "latitude": lat,
+                "longitude": lon,
+            },
+            "address": {
+                "@type": "PostalAddress",
+                "addressLocality": city,
+                "addressCountry": country,
+            },
         },
-        "humidity": humidity ? `${humidity}%` : undefined,
-        "windSpeed": windSpeed ? {
-            "@type": "QuantitativeValue",
-            "value": Math.round(windSpeed * 3.6 * 10) / 10,
-            "unitCode": "KMH"
-        } : undefined,
-        "airQualityIndex": aqi,
-        "address": {
-            "@type": "PostalAddress",
-            "addressLocality": city,
-            "addressCountry": country
-        }
-    }
-});
+    };
+};
