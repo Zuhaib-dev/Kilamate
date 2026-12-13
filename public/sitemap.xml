@@ -79,4 +79,18 @@
   <url>
     <loc>https://kilamate.netlify.app/city/poonch?lat=33.7700&amp;lon=74.0900</loc>
   </url>
+
+  <!-- Popular destinations -->
+  <url>
+    <loc>https://kilamate.netlify.app/city/gulmarg?lat=34.0484&amp;lon=74.3805</loc>
+  </url>
+  <url>
+    <loc>https://kilamate.netlify.app/city/pahalgam?lat=34.0161&amp;lon=75.3150</loc>
+  </url>
+  <url>
+    <loc>https://kilamate.netlify.app/city/leh?lat=34.1526&amp;lon=77.5771</loc>
+  </url>
+  <url>
+    <loc>https://kilamate.netlify.app/city/kargil?lat=34.5539&amp;lon=76.1349</loc>
+  </url>
 </urlset>
