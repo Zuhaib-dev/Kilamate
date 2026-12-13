@@ -84,7 +84,7 @@
         "hindi": "Hindi",
         "urdu": "Urdu",
         "locationPrivacy": "Location privacy",
-        "locationPrivacyInfo": "Saved coordinates stay in this browser and are sent to the weather provider when requested.",
+        "locationPrivacyInfo": "Saved coordinates stay in this browser. Kilamate sends them to the weather provider to load local weather.",
         "clearSavedLocation": "Forget saved location"
     },
     "search": {
