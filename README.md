@@ -117,6 +117,7 @@ graph TD;
 - **Smart Wind Compass** — Animated SVG compass tracking wind speed against the Beaufort scale.
 - **Glassmorphism Design** — Stunning, modern interface built with Tailwind CSS and Shadcn UI.
 - **Error Monitoring** — Sentry integration catches and reports runtime errors in production.
+- **Usage Analytics** — Microsoft Clarity integration for heatmaps, session insights, and UX optimization (loaded via [index.html](index.html)).
 
 ---
 
@@ -133,7 +134,7 @@ graph TD;
 | **Visualizations** | Recharts, Lucide React, React Icons |
 | **PWA & i18n** | Vite PWA, Workbox, i18next, react-i18next |
 | **Backend / Proxy** | Netlify Functions (`@netlify/functions`) |
-| **Monitoring** | Sentry (`@sentry/react`) |
+| **Monitoring & Analytics** | Sentry (`@sentry/react`), Microsoft Clarity |
 | **SEO** | react-helmet-async |
 | **Testing** | Vitest, React Testing Library |
 | **DevOps** | Docker, docker-compose, Netlify CI/CD |
